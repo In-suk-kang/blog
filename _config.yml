@@ -17,12 +17,12 @@ future: true
 # jekyll-seo-tag settings › https://github.com/jekyll/jekyll-seo-tag/blob/master/docs/usage.md
 # ↓ --------------------------
 
-title: 강인석의 보안 실습 기록
+title: 인석의 보안 일기
 
-tagline: 클라우드·인프라 보안 실습과 프로젝트 기록
+tagline: IT 보안 실습과 공부 기록
 
 description: >- # used by seo meta and the atom feed
-  클라우드·인프라 보안 실습과 프로젝트 과정, 결과를 정리하는 기술 블로그.
+  IT 보안 전반의 실습, 프로젝트, 개념 공부를 정리하는 기술 블로그.
 
 # Fill in the protocol & hostname for your site.
 # E.g. 'https://username.github.io', note that it does not end with a '/'.
