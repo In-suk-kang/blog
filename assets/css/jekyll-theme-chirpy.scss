@@ -1,0 +1,160 @@
+---
+---
+
+/* 테마 기본 스타일을 불러오면서 글꼴 변수만 바꾼다 */
+@use 'abstracts/variables' with (
+  $theme: '{{ site.theme_mode }}',
+  $font-family-base: ('Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif),
+  $font-family-heading: ('Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif)
+);
+
+/* prettier-ignore */
+@use 'main
+{%- if jekyll.environment == 'production' -%}
+  .bundle
+{%- endif -%}
+';
+
+/* ============================================================
+   인석의 보안 일기 — 사용자 정의 스타일
+   1) 색상  2) 본문 가독성
+   ============================================================ */
+
+/* ---------- 1) 색상: 틸(teal) 계열 강조색 ---------- */
+
+@mixin brand-light {
+  --text-color: #1f2937;
+  --heading-color: #111827;
+  --link-color: #0f766e;
+  --link-underline-color: rgb(15 118 110 / 25%);
+  --sidebar-active-color: #0f766e;
+  --btn-share-hover-color: #0f766e;
+  --checkbox-checked-color: #0d9488;
+  --highlighter-rouge-color: #0f766e;
+  --blockquote-border-color: #14b8a6;
+  --blockquote-text-color: #374151;
+  --callout-bg: rgb(20 184 166 / 7%);
+  --inline-code-bg: rgb(15 118 110 / 8%);
+  --table-head-bg: #f3f6f6;
+  --h2-border-color: #e5e7eb;
+}
+
+@mixin brand-dark {
+  --link-color: #5eead4;
+  --link-underline-color: rgb(94 234 212 / 30%);
+  --sidebar-active-color: #5eead4;
+  --btn-share-hover-color: #5eead4;
+  --checkbox-checked-color: #2dd4bf;
+  --highlighter-rouge-color: #5eead4;
+  --blockquote-border-color: #2dd4bf;
+  --blockquote-text-color: #cbd5e1;
+  --callout-bg: rgb(45 212 191 / 8%);
+  --inline-code-bg: rgb(94 234 212 / 10%);
+  --table-head-bg: rgb(255 255 255 / 4%);
+  --h2-border-color: rgb(255 255 255 / 10%);
+}
+
+:root[data-bs-theme='light'] { @include brand-light; }
+:root[data-bs-theme='dark'] { @include brand-dark; }
+
+:root:not([data-bs-theme]) {
+  @media (prefers-color-scheme: light) { @include brand-light; }
+  @media (prefers-color-scheme: dark) { @include brand-dark; }
+}
+
+/* ---------- 2) 본문 가독성 ---------- */
+
+body {
+  word-break: keep-all; /* 한글 단어 중간에서 줄바꿈하지 않음 */
+  overflow-wrap: break-word; /* 긴 영문 ID·URL은 넘치지 않게 */
+}
+
+#topbar-title {
+  font-family: inherit;
+}
+
+.content {
+  font-size: 1.04rem;
+  letter-spacing: -0.01em;
+
+  p,
+  li {
+    line-height: 1.85;
+  }
+
+  p {
+    margin-bottom: 1.25rem;
+  }
+
+  li + li {
+    margin-top: 0.3rem;
+  }
+
+  strong {
+    font-weight: 700;
+    color: var(--heading-color);
+  }
+
+  /* 제목: 섹션 구분이 잘 보이게 */
+  h2 {
+    margin-top: 3rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid var(--h2-border-color);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  h3 {
+    margin-top: 2.2rem;
+    margin-bottom: 1rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+
+  /* 인용구(한 줄 요약·정의 박스) */
+  > blockquote:not([class^='prompt-']) {
+    margin: 1.5rem 0;
+    padding: 0.9rem 1.15rem;
+    border-left: 4px solid var(--blockquote-border-color);
+    border-radius: 0 8px 8px 0;
+    background: var(--callout-bg);
+    color: var(--blockquote-text-color);
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  /* 인라인 코드 */
+  :not(pre) > code {
+    padding: 0.12em 0.4em;
+    border-radius: 4px;
+    background: var(--inline-code-bg);
+    font-size: 0.88em;
+  }
+
+  /* 표 */
+  .table-wrapper > table {
+    font-size: 0.93rem;
+    line-height: 1.6;
+
+    thead th {
+      background: var(--table-head-bg);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    th,
+    td {
+      padding: 0.55rem 0.85rem;
+      vertical-align: top;
+    }
+  }
+
+  /* 이미지 캡션(이미지 아래 _기울임_ 한 줄) */
+  img + em,
+  .img-caption {
+    font-size: 0.88rem;
+  }
+}
