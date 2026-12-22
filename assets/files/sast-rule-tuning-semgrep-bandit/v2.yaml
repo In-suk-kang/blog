@@ -1,0 +1,123 @@
+rules:
+- id: weak-random
+  languages:
+  - python
+  severity: WARNING
+  message: 보안 값에 random 모듈 사용
+  metadata:
+    category: security
+    cwe:
+    - 'CWE-330: weak random'
+  patterns:
+  - pattern: random.$F(...)
+  - metavariable-regex:
+      metavariable: $F
+      regex: ^(?!SystemRandom$|seed$).*
+- id: flask-path-traversal
+  languages:
+  - python
+  severity: ERROR
+  mode: taint
+  message: 요청 값이 파일 경로로 들어감
+  metadata:
+    category: security
+    cwe:
+    - 'CWE-22: path traversal'
+  pattern-sources:
+  - pattern: request.$ATTR
+  pattern-sinks:
+  - patterns:
+    - pattern-either:
+      - pattern: open($A,...)
+      - pattern: codecs.open($A,...)
+      - pattern: os.path.exists($A)
+    - focus-metavariable: $A
+  - pattern: $P.read_text(...)
+  - pattern: $P.exists()
+  pattern-sanitizers:
+  - pattern: $S.get_safe_value(...)
+  - by-side-effect: true
+    patterns:
+    - pattern: "if '../' in $X:\n    ...\n    return ...\n"
+    - focus-metavariable: $X
+  - by-side-effect: true
+    patterns:
+    - pattern: "if not str($X).startswith(...):\n    ...\n    return ...\n"
+    - focus-metavariable: $X
+- id: flask-xpath-injection
+  languages:
+  - python
+  severity: ERROR
+  mode: taint
+  message: 요청 값이 XPath 식으로 들어감
+  metadata:
+    category: security
+    cwe:
+    - 'CWE-643: xpath injection'
+  pattern-sources:
+  - pattern: request.$ATTR
+  pattern-sinks:
+  - patterns:
+    - pattern-either:
+      - pattern: $R.xpath($A,...)
+      - pattern: lxml.etree.XPath($A,...)
+      - pattern: elementpath.select($R,$A,...)
+    - focus-metavariable: $A
+  pattern-sanitizers:
+  - pattern: $S.get_safe_value(...)
+  - by-side-effect: true
+    patterns:
+    - pattern: "if \"'\" in $X:\n    ...\n    return ...\n"
+    - focus-metavariable: $X
+  - pattern: $X.replace("'", ...)
+- id: flask-code-injection
+  languages:
+  - python
+  severity: ERROR
+  mode: taint
+  message: 요청 값이 eval/exec로 들어감
+  metadata:
+    category: security
+    cwe:
+    - 'CWE-94: code injection'
+  pattern-sources:
+  - pattern: request.$ATTR
+  pattern-sinks:
+  - patterns:
+    - pattern-either:
+      - pattern: eval($A,...)
+      - pattern: exec($A,...)
+    - focus-metavariable: $A
+  pattern-sanitizers:
+  - pattern: $S.get_safe_value(...)
+  - by-side-effect: true
+    patterns:
+    - pattern: "if not $X.startswith(\"'\") or ... or \"'\" in $X[1:-1]:\n    ...\n\
+        \    return ...\n"
+    - focus-metavariable: $X
+  - by-side-effect: true
+    patterns:
+    - pattern: "if not $X.startswith(\"'\") or not $X.endswith(\"'\") or \"'\" in\
+        \ $X[1:-1]:\n    ...\n    return ...\n"
+    - focus-metavariable: $X
+- id: flask-command-injection
+  languages:
+  - python
+  severity: ERROR
+  mode: taint
+  message: 요청 값이 명령 실행으로 들어감
+  metadata:
+    category: security
+    cwe:
+    - 'CWE-78: command injection'
+  pattern-sources:
+  - pattern: request.$ATTR
+  pattern-sinks:
+  - patterns:
+    - pattern-either:
+      - pattern: subprocess.$F($A,...)
+      - pattern: os.system($A)
+      - pattern: os.popen($A,...)
+    - focus-metavariable: $A
+  pattern-sanitizers:
+  - pattern: $S.get_safe_value(...)
